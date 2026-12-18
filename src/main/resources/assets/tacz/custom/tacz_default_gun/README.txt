@@ -8,7 +8,6 @@ tacz/tacz_default_gun and restart the game.
 QSZ-92G (tacz:qsz92g) adapted locally from Suffuse GunSmoke by the Suffuse GunSmoke Dev Team (m200_y).
 Source https://www.curseforge.com/minecraft/customization/suffuse-gunsmoke/files/8178240
 License https://creativecommons.org/licenses/by-nc-nd/4.0/
-The inventory icon retains the earlier render with adjusted lighting and grip detail.
 Integration changes cover resource IDs, sound
 references, inspection poses, removal of unbound animation tracks, display, crafting, attachment tags, gun data and translations.
 The source pack credits third-party sound materials. Obtain permission before
@@ -19,3 +18,4 @@ Source https://sketchfab.com/3d-models/norinco-qsz-92g-9mm-handgun-9552035434514
 License CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Adapted for TaCZ by extracting parts, merging triangle pairs, changing scale and
 poses, binding to the existing rig, remapping UVs and repacking material channels.
+The slot icon is a new render of this mesh. Barrel and cartridge finishes are adjusted.
