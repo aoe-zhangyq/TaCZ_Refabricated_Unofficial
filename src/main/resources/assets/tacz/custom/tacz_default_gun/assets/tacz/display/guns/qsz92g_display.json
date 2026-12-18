@@ -1,4 +1,5 @@
 {
+  "model_type": "mesh",
   "model": "tacz:gun/qsz92g_geo",
   "texture": "tacz:gun/uv/qsz92g",
   "hud": "tacz:gun/hud/qsz92g_hud",

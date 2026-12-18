@@ -57,8 +57,10 @@ public class PolyMesh {
                 cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.POLY_MIRROR_REVERSE_WINDING, true);
         final boolean invertNormals = readToggle(
                 cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.POLY_INVERT_NORMALS, false);
-        final boolean preferPackNormals = readToggle(
-                cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.POLY_PREFER_PACK_NORMALS, false);
+        // Some converted meshes rely on authored normals across UV seams and curved surfaces.
+        final boolean preferPackNormals = (meshObj.has("use_vertex_normals")
+                && meshObj.get("use_vertex_normals").getAsBoolean())
+                || readToggle(cn.sh1rocu.tacz.compat.meshloader.config.MeshyConfig.POLY_PREFER_PACK_NORMALS, false);
         // 位置做了奇数次轴镜像才需要反转绕序（当前 Y 一次 = 奇数）。
         final boolean mirrored = FLIP_MODEL_X ^ FLIP_MODEL_Y;
         final boolean reverse = mirrored && reverseWinding;
