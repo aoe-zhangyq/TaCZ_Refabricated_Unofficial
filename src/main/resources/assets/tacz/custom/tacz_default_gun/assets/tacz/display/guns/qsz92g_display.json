@@ -1,0 +1,103 @@
+{
+  "model": "tacz:gun/qsz92g_geo",
+  "texture": "tacz:gun/uv/qsz92g",
+  "hud": "tacz:gun/hud/qsz92g_hud",
+  "slot": "tacz:gun/slot/qsz92g",
+  "animation": "tacz:qsz92g",
+  "use_default_animation": "pistol",
+  "third_person_animation": "tacz:one_handed",
+  "player_animator_3rd": "tacz:qsz92g.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "ground": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "fixed": [
+        1.3,
+        1.3,
+        1.3
+      ]
+    }
+  },
+  "shell": {
+    "initial_velocity": [
+      3.5,
+      4.0,
+      -6
+    ],
+    "random_velocity": [
+      1,
+      2,
+      4
+    ],
+    "acceleration": [
+      0.0,
+      -20,
+      0.0
+    ],
+    "angular_velocity": [
+      360,
+      -1200,
+      360
+    ],
+    "living_time": 2.0
+  },
+  "muzzle_flash": {
+    "type": "renew",
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 0.4,
+    "smoke_scale": 1,
+    "initial_speed_scale": 1,
+    "smoke_particle_count": 18
+  },
+  "sounds": {
+    "shoot": "tacz:qsz92g/qsz92_fire",
+    "shoot_3p": "tacz:qsz92g/qsz92_fire",
+    "dry_fire": "tacz:qsz92g/pistol_dry_fire",
+    "silence": "tacz:qsz92g/qsz92_silence",
+    "silence_3p": "tacz:qsz92g/qsz92_silence"
+  },
+  "offhand_show": {
+    "pos": [
+      4.5,
+      12,
+      -0.5
+    ],
+    "rotate": [
+      90,
+      160,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        4.5,
+        12,
+        -0.5
+      ],
+      "rotate": [
+        90,
+        160,
+        90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

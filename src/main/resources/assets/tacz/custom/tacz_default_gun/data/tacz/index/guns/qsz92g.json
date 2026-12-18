@@ -1,0 +1,8 @@
+{
+  "name": "tacz.gun.qsz92g.name",
+  "tooltip": "tacz.gun.qsz92g.desc",
+  "display": "tacz:qsz92g_display",
+  "data": "tacz:qsz92g_data",
+  "type": "pistol",
+  "sort": 16
+}

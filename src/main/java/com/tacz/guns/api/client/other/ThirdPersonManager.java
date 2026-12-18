@@ -66,6 +66,19 @@ public final class ThirdPersonManager {
     public static void registerDefault() {
         CACHE.put(RESERVED_DEFAULT_NAME, DEFAULT);
         CACHE.put(MINI_GUN_NAME, MINI_GUN);
+        CACHE.put("tacz:one_handed", new IThirdPersonAnimation() {
+            @Override
+            public void animateGunHold(LivingEntity entity, ModelPart rightArm, ModelPart leftArm, ModelPart body, ModelPart head) {
+                animateGunAim(entity, rightArm, leftArm, body, head, 0.0F);
+            }
+
+            @Override
+            public void animateGunAim(LivingEntity entity, ModelPart rightArm, ModelPart leftArm, ModelPart body, ModelPart head, float aimProgress) {
+                // Keep the off hand free for vanilla movement and held items.
+                rightArm.yRot = head.yRot - Mth.lerp(aimProgress, 0.3F, 0.35F);
+                rightArm.xRot = head.xRot - Mth.lerp(aimProgress, 1.4F, 1.6F);
+            }
+        });
     }
 
     public static void register(String name, IThirdPersonAnimation animation) {

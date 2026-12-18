@@ -1,0 +1,17 @@
+{
+  "materials": [
+    {
+      "item": "#c:ingots/iron",
+      "count": 25
+    },
+    {
+      "item": "minecraft:clay_ball",
+      "count": 4
+    }
+  ],
+  "result": {
+    "type": "gun",
+    "id": "tacz:qsz92g"
+  },
+  "type": "tacz:gun_smith_table_crafting"
+}
