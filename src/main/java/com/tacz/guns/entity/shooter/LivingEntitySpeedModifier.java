@@ -1,5 +1,6 @@
 package com.tacz.guns.entity.shooter;
 
+import com.tacz.guns.api.PersonalStorage;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
@@ -39,7 +40,7 @@ public class LivingEntitySpeedModifier {
                 double weightFactor = SyncConfig.WEIGHT_SPEED_MULTIPLIER.get();
                 if (weightFactor > 0) {
                     float targetSpeed = cacheProperty.getCache(WeightModifier.ID);
-                    targetSpeed *= (float) -weightFactor;
+                    targetSpeed *= (float) -weightFactor * (PersonalStorage.get().bound(shooter) ? 0.2f : 1f);
                     AttributeModifier currentModifier = speedModifier.getModifier(WEIGHT_SPEED_MODIFIER_ID);
                     if (currentModifier == null || currentModifier.amount() != targetSpeed) {
                         speedModifier.removeModifier(WEIGHT_SPEED_MODIFIER_ID);

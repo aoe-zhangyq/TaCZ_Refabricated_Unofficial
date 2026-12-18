@@ -54,6 +54,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.jetbrains.annotations.Nullable;
 
+import com.tacz.guns.client.gameplay.StorageClient;
 import java.util.Optional;
 
 /**
@@ -765,7 +766,7 @@ public final class ScopePipRenderer {
             return 1.0f;
         }
         // No scope -> 1 above (do not substitute iron zoom). Otherwise share the variant-aware optical zoom.
-        return iGun.getAimingZoom(stack);
+        return StorageClient.zoom(mc.player, iGun, stack);
     }
 
     /**

@@ -43,7 +43,8 @@ public final class GunInputHandler {
         InputEvent.Key.EVENT.register(e -> dispatch(InputConstants.Type.KEYBOARD.getOrCreate(e.getKey()), e.getAction()));
         InputEvent.MouseButton.Post.EVENT.register(e -> dispatch(InputConstants.Type.MOUSE.getOrCreate(e.getButton()), e.getAction()));
         InputEvent.MouseButton.Pre.EVENT.register(e -> {
-            if (e.getAction() == InputConstants.PRESS && closeRefit(InputConstants.Type.MOUSE.getOrCreate(e.getButton()))) e.setCanceled(true);
+            if (e.getAction() == InputConstants.PRESS && (closeRefit(InputConstants.Type.MOUSE.getOrCreate(e.getButton()))
+                    || RightClickBlockInteraction.shouldCancel(e))) e.setCanceled(true);
         });
     }
 

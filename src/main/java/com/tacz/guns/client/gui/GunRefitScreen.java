@@ -37,6 +37,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
+import com.tacz.guns.client.gameplay.StorageClient;
 import java.util.*;
 
 @Environment(EnvType.CLIENT)
@@ -53,6 +54,11 @@ public class GunRefitScreen extends Screen {
 
     private static final int VARIANT_BUTTON_WIDTH = 78, VARIANT_BUTTON_HEIGHT = 12, VARIANT_BUTTON_SPACING = 1;
     private int currentPage = 0;
+    private StorageClient.Parts parts;
+
+    public StorageClient.Parts storageParts() {
+        return parts;
+    }
 
     public GunRefitScreen() {
         super(Component.literal("Gun Refit Screen"));
@@ -96,6 +102,7 @@ public class GunRefitScreen extends Screen {
 
     @Override
     public void init() {
+        if (parts == null) parts = StorageClient.get().open(this::init);
         this.clearWidgets();
         // 添加配件槽位
         this.addAttachmentTypeButtons();
@@ -191,17 +198,26 @@ public class GunRefitScreen extends Screen {
         IGun iGun = IGun.getIGunOrNull(gun);
         if (iGun == null) return;
         AttachmentType type = RefitTransform.getCurrentTransformType();
-        record Entry(int slot, ItemStack stack) {}
+        enum Source { INVENTORY, STORAGE, VIRTUAL }
+        record Entry(Source source, int slot, ItemStack stack) {}
         var entries = new ArrayList<Entry>();
         Set<Identifier> displayed = new HashSet<>();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             if (stack.getItem() instanceof IAttachment part && part.getType(stack) == type && iGun.allowAttachment(gun, stack)) {
-                entries.add(new Entry(i, stack));
+                entries.add(new Entry(Source.INVENTORY, i, stack));
                 displayed.add(part.getAttachmentId(stack));
             }
         }
         Identifier gunId = iGun.getGunId(gun);
+        var extra = parts.items();
+        for (int i = 0; i < extra.size(); i++) {
+            ItemStack stack = extra.get(i);
+            if (stack.getItem() instanceof IAttachment part && part.getType(stack) == type && iGun.allowAttachment(gun, stack)) {
+                entries.add(new Entry(Source.STORAGE, i, stack));
+                displayed.add(part.getAttachmentId(stack));
+            }
+        }
         displayed.add(iGun.getAttachmentId(gun, type));
         if (ClientPlayNetworking.canSend(ClientMessageInstallVirtualAttachment.TYPE)) {
             TimelessAPI.getCommonGunIndex(gunId).map(index -> index.getGunData().getBuiltInAttachmentOptions().get(type)).ifPresent(options ->
@@ -209,7 +225,7 @@ public class GunRefitScreen extends Screen {
                         .filter(id -> TimelessAPI.getCommonAttachmentIndex(id).filter(index -> index.getType() == type).isPresent())
                         .sorted(Comparator.comparingInt(id -> TimelessAPI.getCommonAttachmentIndex(id).orElseThrow().getSort()))
                         .map(id -> AttachmentItemBuilder.create().setId(id).build()).filter(stack -> iGun.allowAttachment(gun, stack))
-                        .forEach(stack -> entries.add(new Entry(-1, stack))));
+                        .forEach(stack -> entries.add(new Entry(Source.VIRTUAL, -1, stack))));
         }
         entries.sort(Comparator.comparingInt(e -> isBuiltinOem(e.stack()) ? 0 : 1));
         int totalPage = Math.max(0, entries.size() - 1) / INVENTORY_ATTACHMENT_SLOT_COUNT;
@@ -218,7 +234,12 @@ public class GunRefitScreen extends Screen {
         for (int i = pageStart; i < Math.min(entries.size(), pageStart + INVENTORY_ATTACHMENT_SLOT_COUNT); i++) {
             Entry entry = entries.get(i);
             int y = startY + (i - pageStart) * SLOT_SIZE;
-            if (entry.slot() < 0) {
+            if (entry.source() == Source.STORAGE) {
+                this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.stack(), inventory, b -> {
+                    SoundPlayManager.playerRefitSound(entry.stack(), player, SoundManager.INSTALL_SOUND);
+                    parts.install(entry.slot());
+                }));
+            } else if (entry.source() == Source.VIRTUAL) {
                 this.addRenderableWidget(new InventoryAttachmentSlot(startX, y, entry.stack(), inventory, b -> {
                     var id = ((IAttachment) entry.stack().getItem()).getAttachmentId(entry.stack());
                     SoundPlayManager.playerRefitSound(entry.stack(), player, SoundManager.INSTALL_SOUND);

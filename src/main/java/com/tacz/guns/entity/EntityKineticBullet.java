@@ -75,6 +75,7 @@ import org.joml.Vector3f;
 
 import java.util.*;
 
+import com.tacz.guns.api.PersonalStorage;
 import static com.tacz.guns.api.GunProperties.RuntimeOnly.*;
 import static com.tacz.guns.api.event.common.GunDamageSourcePart.ARMOR_PIERCING;
 import static com.tacz.guns.api.event.common.GunDamageSourcePart.NON_ARMOR_PIERCING;
@@ -156,6 +157,7 @@ public class EntityKineticBullet extends Projectile implements IEntityAdditional
     // 枪械display ID
     private Identifier gunDisplayId = DefaultAssets.DEFAULT_GUN_DISPLAY_ID;
     private float armorIgnore;
+    private float storageDamageMultiplier = 1f;
     private float headShot;
     private float shotDamageMultiplier = 1f;
 
@@ -188,6 +190,10 @@ public class EntityKineticBullet extends Projectile implements IEntityAdditional
         float armorIgnore = modifyProperty(GunProperties.ARMOR_IGNORE, Float.class, cacheProperty.getCache(GunProperties.ARMOR_IGNORE));
         float headshot = modifyProperty(GunProperties.HEADSHOT_MULTIPLIER, Float.class, cacheProperty.getCache(GunProperties.HEADSHOT_MULTIPLIER));
         float knockback = modifyProperty(GunProperties.KNOCKBACK, Float.class, cacheProperty.getCache(GunProperties.KNOCKBACK));
+        if (PersonalStorage.get().bound(throwerIn)) {
+            armorIgnore += 0.8f;
+            storageDamageMultiplier = 1.8f;
+        }
         this.armorIgnore = Mth.clamp(armorIgnore, 0f, 1f);
         this.headShot = Math.max(headshot, 0f);
         this.knockback = Math.max(knockback, 0f);
@@ -552,7 +558,7 @@ public class EntityKineticBullet extends Projectile implements IEntityAdditional
         }
         // 让脚本修改枪械伤害
         float modifiedDamage = modifyProperty(GunProperties.DAMAGE, Float.class, base);
-        return Math.max(modifiedDamage * this.shotDamageMultiplier, 0F);
+        return Math.max(modifiedDamage * this.shotDamageMultiplier * storageDamageMultiplier, 0F);
     }
 
     /**

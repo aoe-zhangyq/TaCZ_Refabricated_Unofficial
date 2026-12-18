@@ -43,6 +43,8 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.math3.analysis.polynomials.PolynomialSplineFunction;
 
+import com.tacz.guns.api.PersonalStorage;
+import com.tacz.guns.client.gameplay.StorageClient;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -132,7 +134,7 @@ public class CameraSetupEvent {
                 event.setFOV(fov);
                 return;
             }
-            float zoom = iGun.getAimingZoom(stack);
+            float zoom = StorageClient.zoom(livingEntity, iGun, stack);
             AdsFov.Channel curve = TimelessAPI.getGunDisplay(stack).map(GunDisplayInstance::getAdsFov).map(AdsFov::getWorld).orElse(null);
             float progress = fovProgress(livingEntity, (float) event.getPartialTick(), curve);
             float target = (float) MathUtil.magnificationToFov(1 + (zoom - 1) * progress, event.getFOV());
@@ -224,8 +226,9 @@ public class CameraSetupEvent {
         if (!player.isSwimming() && player.getPose() == Pose.SWIMMING) {
             aimingRecoilModifier = aimingRecoilModifier * gunData.getCrawlRecoilMultiplier();
         }
-        float pitchMod = (float) attachmentRecoilModifier.left().eval(aimingRecoilModifier);
-        float yawMod = (float) attachmentRecoilModifier.right().eval(aimingRecoilModifier);
+        float recoilScale = PersonalStorage.get().bound(shooter) ? 0.2f : 1f;
+        float pitchMod = (float) attachmentRecoilModifier.left().eval(aimingRecoilModifier) * recoilScale;
+        float yawMod = (float) attachmentRecoilModifier.right().eval(aimingRecoilModifier) * recoilScale;
         pitchSplineFunction = gunData.getRecoil().genPitchSplineFunction(pitchMod);
         yawSplineFunction = gunData.getRecoil().genYawSplineFunction(yawMod);
         shootTimeStamp = GunTime.nowMillis();

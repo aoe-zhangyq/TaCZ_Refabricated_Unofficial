@@ -50,6 +50,7 @@ import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.jse.CoerceJavaToLua;
 
+import com.tacz.guns.api.PersonalStorage;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -616,7 +617,9 @@ public class ModernKineticGunScriptAPI {
     public int consumeAmmoFromPlayer(int neededAmount) {
         if (neededAmount <= 0) return 0;
         // 如果处于背包直读并且创造模式不消耗的情况
-        if (useInventoryAmmo() && !isReloadingNeedConsumeAmmo()) {
+        if (useInventoryAmmo() && !isReloadingNeedConsumeAmmo()
+                && !(isShootingNeedConsumeAmmo() && !abstractGunItem.useDummyAmmo(itemStack)
+                && PersonalStorage.get().hasAmmo(shooter, itemStack))) {
             return neededAmount;
         }
         if (abstractGunItem.useDummyAmmo(itemStack)) {

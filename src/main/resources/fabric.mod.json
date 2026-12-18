@@ -41,6 +41,7 @@
     ]
   },
   "custom": {
+    "tacz:personal_storage_v1": true,
     "loom:injected_interfaces": {
       "net/minecraft/world/entity/LivingEntity": [
         "cn/sh1rocu/tacz/api/mixin/ItemHandlerCapability"

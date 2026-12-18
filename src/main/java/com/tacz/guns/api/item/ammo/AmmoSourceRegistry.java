@@ -1,5 +1,6 @@
 package com.tacz.guns.api.item.ammo;
 
+import com.tacz.guns.api.PersonalStorage;
 import cn.sh1rocu.tacz.util.itemhandler.IItemHandler;
 import com.tacz.guns.api.DefaultAssets;
 import com.tacz.guns.api.item.IAmmo;
@@ -40,14 +41,17 @@ public final class AmmoSourceRegistry {
         public boolean hasAmmo(LivingEntity shooter, ItemStack gunItem) {
             return shooter.tacz$getItemHandler(null)
                     .map(itemHandler -> AmmoSourceRegistry.hasAmmo(itemHandler, gunItem))
-                    .orElse(false);
+                    .orElse(false) || PersonalStorage.get().hasAmmo(shooter, gunItem);
         }
 
         @Override
         public int consumeAmmo(LivingEntity shooter, ItemStack gunItem, int requestedAmount) {
-            return shooter.tacz$getItemHandler(null)
+            int taken = shooter.tacz$getItemHandler(null)
                     .map(itemHandler -> AmmoSourceRegistry.consumeAmmo(itemHandler, gunItem, requestedAmount))
                     .orElse(0);
+            int missing = requestedAmount - taken;
+            return missing <= 0 ? taken : taken + Math.clamp(
+                    PersonalStorage.get().consume(shooter, gunItem, missing), 0, missing);
         }
     };
 

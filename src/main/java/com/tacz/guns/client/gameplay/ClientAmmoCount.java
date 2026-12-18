@@ -1,5 +1,6 @@
 package com.tacz.guns.client.gameplay;
 
+import com.tacz.guns.api.PersonalStorage;
 import com.tacz.guns.api.item.ammo.AmmoSourceRegistry;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IAmmo;
@@ -48,6 +49,6 @@ public final class ClientAmmoCount {
                 return MAX_DISPLAY_COUNT;
             }
         }
-        return count;
+        return count + Math.clamp(PersonalStorage.get().reserve(player, gun), 0, MAX_DISPLAY_COUNT - count);
     }
 }

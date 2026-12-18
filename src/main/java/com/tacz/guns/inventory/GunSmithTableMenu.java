@@ -19,6 +19,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import com.tacz.guns.api.PersonalStorage;
 import javax.annotation.Nullable;
 import java.util.List;
 
@@ -118,7 +119,7 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
         // 仍然要求服务端环境：合成必须由服务端权威执行（生成掉落物、扣材料）。
         // 配方数据本身已改从 CommonAssetsManager 取，不再依赖 level 的 RecipeManager，见 getRecipe。
         Level level = player.level();
-        if (!(level instanceof ServerLevel)) {
+        if (!(level instanceof ServerLevel) || !player.isAlive() || player.isSpectator()) {
             return;
         }
         GunSmithTableRecipe recipe = getRecipe(recipeId);
@@ -127,7 +128,10 @@ public class GunSmithTableMenu extends AbstractContainerMenu {
         }
         player.tacz$getItemHandler(null).ifPresent(handler -> {
             // 是创造模式，就不扣材料
-            if (!player.isCreative()) {
+            var payment = !player.isCreative() && player instanceof ServerPlayer server
+                    ? PersonalStorage.get().pay(server, recipe, handler) : PersonalStorage.Payment.PASS;
+            if (payment == PersonalStorage.Payment.MISSING) return;
+            if (!player.isCreative() && payment == PersonalStorage.Payment.PASS) {
                 Int2IntArrayMap recordCount = new Int2IntArrayMap();
                 List<GunSmithTableIngredient> ingredients = recipe.getInputs();
 

@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+import com.tacz.guns.client.gameplay.StorageClient;
 import java.util.Optional;
 
 @Mixin(MouseHandler.class)
@@ -35,7 +36,7 @@ public class MouseHandlerMixin {
             original.call(player, yaw, pitch);
             return;
         }
-        float zoomLevel = iGun.getAimingZoom(mainHandItem);
+        float zoomLevel = StorageClient.zoom(player, iGun, mainHandItem);
         Minecraft minecraft = Minecraft.getInstance();
         float progress = IGunOperator.fromLivingEntity(player).getSynAimingProgress();
         // 开镜灵敏度系数

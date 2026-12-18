@@ -58,6 +58,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2fStack;
 
+import com.tacz.guns.client.gameplay.StorageClient;
 import javax.annotation.Nullable;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -297,6 +298,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
                         count = count + stack.getCount();
                     }
                 }
+                count += Math.clamp(StorageClient.get().count(player, menu.containerId, resolved), 0, Integer.MAX_VALUE - count);
             }
             playerIngredientCount.put(i, count);
         }
@@ -381,6 +383,7 @@ public class GunSmithTableScreen extends AbstractContainerScreen<GunSmithTableMe
     private void addCraftButton() {
         boolean hasRecipe = this.selectedRecipe != null;
         TaczImageButton craftButton = this.addRenderableWidget(new TaczImageButton(leftPos + 289, topPos + 162, 48, 18, 138, 164, hasRecipe ? 18 : 0, TEXTURE, b -> {
+            getPlayerIngredientCount(selectedRecipe);
             if (this.selectedRecipe != null && playerIngredientCount != null) {
                 List<GunSmithTableIngredient> inputs = selectedRecipe.getInputs();
                 int size = inputs.size();
