@@ -1,8 +1,8 @@
-"""Build a local HandTest3 copy from BSL_v10.1.9_Metal_Gloss.zip.
+"""Build a local HandTest3 or HandTest4 copy from BSL_v10.1.9_Metal_Gloss.zip.
 
-Run python scripts/build_bsl_handtest3.py PATH_TO_ZIP and select the new pack
-in Iris. This optional effect applies to all first-person LabPBR gold and
-aluminium surfaces in the Overworld. No shader pack is bundled with the mod.
+Run python scripts/build_bsl_handtest3.py PATH_TO_ZIP [--version 4] and select the new pack
+in Iris. Both versions enhance first-person gold and aluminium in the
+Overworld. Version 4 adds copper, chrome, silver and polished iron. No shader pack is bundled with the mod.
 """
 from argparse import ArgumentParser
 from pathlib import Path
@@ -16,12 +16,14 @@ OPTIONS = "ADVANCED_MATERIALS=true\nALBEDO_METAL=true\nMETAL_SMOOTHNESS=0\n"
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    source = parser.parse_args().source
-    output = source.with_name(source.stem + "_HandTest3.zip")
+    parser.add_argument("--version", choices=("3", "4"), default="3")
+    args = parser.parse_args()
+    source = args.source
+    output = source.with_name(source.stem + f"_HandTest{args.version}.zip")
     settings = output.with_suffix(".zip.txt")
     if output.exists() or settings.exists():
-        parser.error("HandTest3 output already exists. Use a separate directory.")
-    snippet = Path(__file__).with_name("bsl_handtest3.glsl").read_text(encoding="utf-8")
+        parser.error("HandTest output already exists. Use a separate directory.")
+    snippet = Path(__file__).with_name(f"bsl_handtest{args.version}.glsl").read_text(encoding="utf-8")
     with ZipFile(source) as pack:
         hand = pack.read(HAND)
         if hand.count(ANCHOR) != 1 or b"hvRay" in hand or b"float stripDist" in hand:
