@@ -46,11 +46,15 @@ The bundled default pack credits **TACZ Dev Team** and specifies **CC BY-NC-ND 4
 (see its `assets/tacz/gunpack_info.json`). The incremental 1.2.0 resources are tracked
 in [`RESOURCE_IMPORT_120.tsv`](RESOURCE_IMPORT_120.tsv), pinned to
 [Sh1roCu/TACZ-Refabricated `356bdf9`](https://github.com/Sh1roCu/TACZ-Refabricated/tree/356bdf9d48f2225bac6ceb56adc5576a418517a8).
-The full effective built-in pack is tracked in [`DEFAULT_PACK_120.tsv`](DEFAULT_PACK_120.tsv):
-source blob for every file, shipped SHA-256, source/overlay path and adaptation. Models,
-textures, animations and audio are not redrawn, transcoded or relicensed. The adaptation
-column identifies 26.3 metadata, recipes, advancements, loot and script changes. See
-[`scripts/port_default_pack_120.py`](scripts/port_default_pack_120.py) to reproduce it.
+The imported baseline is tracked in [`DEFAULT_PACK_120.tsv`](DEFAULT_PACK_120.tsv)
+with source blobs, paths, adaptations and SHA-256 hashes. The import script
+[`scripts/port_default_pack_120.py`](scripts/port_default_pack_120.py) reproduces
+that baseline. Preserve local changes before rerunning it.
+[`DEFAULT_PACK_LOCAL.tsv`](DEFAULT_PACK_LOCAL.tsv) pins local additions and
+replacements, including QSZ-92G resources, SVD and PSO-1 changes and PBR textures.
+See the [pack credits](src/main/resources/assets/tacz/custom/tacz_default_gun/README.txt)
+for source and attribution details. Run `python scripts/verify_120_resources.py`
+to check the combined pack.
 These resources are not relicensed as GPL; this port is not a new distribution permission.
 
 ## Third-party Content Packs

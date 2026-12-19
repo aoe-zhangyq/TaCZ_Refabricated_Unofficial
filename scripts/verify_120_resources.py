@@ -33,7 +33,11 @@ def graph(root):
 
     def check(owner, side, directory, id_, suffix='.json'):
         target = resolve(root, side, directory, id_, suffix)
-        if not target.is_file():
+        # A backslash is a literal invalid resource character, even on Windows.
+        if '\\' in id_:
+            ns, _, path = id_.rpartition(':')
+            missing[f"{side}/{ns or 'minecraft'}/{directory}/{path}{suffix}"].add(owner.relative_to(root).as_posix())
+        elif not target.is_file():
             missing[target.relative_to(root).as_posix()].add(owner.relative_to(root).as_posix())
         return target
 
@@ -98,7 +102,7 @@ def graph(root):
     for side in ('assets', 'data'):
         for p in (root/side/'tacz/scripts').glob('*.lua'):
             # Match actual calls, not the explanatory 'require' comments.
-            for ns, sub in re.findall(r'''(?m)^\s*local\s+\w+\s*=\s*require\(["']([^"'_]+)_([^"']+)["']\)''', p.read_text()):
+            for ns, sub in re.findall(r'''(?m)^\s*local\s+\w+\s*=\s*require\(["']([^"'_]+)_([^"']+)["']\)''', p.read_text(encoding='utf-8')):
                 check(p, side, 'scripts', ns + ':' + sub, '.lua')
     recipes = d/'recipe' if (d/'recipe').exists() else d/'recipes'
     for p in recipes.rglob('*.json'):
@@ -112,29 +116,55 @@ def graph(root):
     return sorted('\t'.join((key, ','.join(sorted(refs)))) for key, refs in missing.items())
 
 
+def pinned_bytes(path, digest):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() == digest:
+        return data
+    # Windows checkouts can expand LF. Never normalise binary resources.
+    if path.suffix in {'.json', '.lua', '.txt', '.mcmeta', '.toml', '.lang', '.glsl'}:
+        data = data.replace(b'\r\n', b'\n')
+    assert hashlib.sha256(data).hexdigest() == digest, path
+    return data
+
+
 def main():
-    for line in (ROOT/'RESOURCE_IMPORT_120.tsv').read_text().splitlines():
+    for line in (ROOT/'RESOURCE_IMPORT_120.tsv').read_text(encoding='utf-8').splitlines():
         if line and not line.startswith('#'):
             digest, path = line.split('\t')
-            assert hashlib.sha256((RESOURCES/path).read_bytes()).hexdigest() == digest, path
+            pinned_bytes(RESOURCES/path, digest)
+    local = {}
+    for line in (ROOT/'DEFAULT_PACK_LOCAL.tsv').read_text(encoding='utf-8').splitlines():
+        if line and not line.startswith('#'):
+            path, base, digest = line.split('\t')
+            assert path not in local, path
+            local[path] = (base, digest)
     seen = set()
-    for line in (ROOT/'DEFAULT_PACK_120.tsv').read_text().splitlines():
+    for line in (ROOT/'DEFAULT_PACK_120.tsv').read_text(encoding='utf-8').splitlines():
         if line.startswith('#'):
             continue
         path, digest, blob, rule, source = line.split('\t')
         assert path not in seen, path
-        data = (PACK/path).read_bytes()
-        assert hashlib.sha256(data).hexdigest() == digest, path
+        if path in local:
+            base, shipped = local.pop(path)
+            assert base == digest and base != shipped, path
+            pinned_bytes(PACK/path, shipped)
+            seen.add(path)
+            continue
+        data = pinned_bytes(PACK/path, digest)
         if rule == 'source':
             assert hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest() == blob, path
         seen.add(path)
+    for path, (base, digest) in local.items():
+        assert base == '-', path
+        pinned_bytes(PACK/path, digest)
+        seen.add(path)
     files = {p.relative_to(PACK).as_posix() for p in PACK.rglob('*') if p.is_file()}
     assert files == seen, sorted(files ^ seen)
-    expected = {line for line in GAPS.read_text().splitlines() if line and not line.startswith('#')}
+    expected = {line for line in GAPS.read_text(encoding='utf-8').splitlines() if line and not line.startswith('#')}
     actual = set(graph(PACK))
     assert expected == actual, 'Reference graph changed: ' + '\n'.join(sorted(expected ^ actual)[:10])
     counts = Counter(p.parent.name for p in (PACK/'data/tacz/index').rglob('*.json'))
-    assert counts == {'guns': 70, 'ammo': 25, 'attachments': 126, 'slot_adapters': 5, 'blocks': 3}, counts
+    assert counts == {'guns': 71, 'ammo': 25, 'attachments': 126, 'slot_adapters': 5, 'blocks': 3}, counts
     for p in (PACK/'data/tacz/advancement').glob('*.json'):
         obj = read(p)
         if 'parent' in obj:
