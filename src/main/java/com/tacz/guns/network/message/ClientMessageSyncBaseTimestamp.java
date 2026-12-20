@@ -40,7 +40,7 @@ public class ClientMessageSyncBaseTimestamp implements CustomPacketPayload {
     public void handle(ServerPlayer player, PacketSender responseSender) {
         long timestamp = GunTime.nowMillis();
         ShooterDataHolder dataHolder = IGunOperator.fromLivingEntity(player).getDataHolder();
-        dataHolder.baseTimestamp = timestamp;
-        GunMod.LOGGER.debug(MARKER, "Update server base timestamp: {}", dataHolder.baseTimestamp);
+        dataHolder.syncClientShootClock(timestamp);
+        GunMod.LOGGER.debug(MARKER, "Synced client shoot clock at server time {}", timestamp);
     }
 }

@@ -17,6 +17,17 @@ public class ShooterDataHolder {
      * 基时间戳，用于一些需要精密计算时间的场景。目前只有 shoot 使用。
      */
     public long baseTimestamp = GunTime.nowMillis();
+    // 对时只改变网络包的时间原点，已接受的射击、蓄力和脚本始终使用同一条时间轴。
+    private long clientShootOffset;
+
+    public void syncClientShootClock(long serverNow) {
+        clientShootOffset = serverNow - baseTimestamp;
+    }
+
+    public long toServerShootTimestamp(long clientElapsed) {
+        return clientShootOffset + clientElapsed;
+    }
+
     /**
      * 射击时间戳，射击成功时更新，单位 ms。
      * 用于计算射击的冷却时间。

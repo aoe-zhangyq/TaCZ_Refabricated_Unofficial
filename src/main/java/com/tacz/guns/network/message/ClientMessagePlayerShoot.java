@@ -2,6 +2,8 @@ package com.tacz.guns.network.message;
 
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.entity.IGunOperator;
+import com.tacz.guns.api.entity.ShootResult;
+import com.tacz.guns.util.time.GunTime;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -44,6 +46,14 @@ public class ClientMessagePlayerShoot implements CustomPacketPayload {
     }
 
     public void handle(ServerPlayer player, PacketSender responseSender) {
-        IGunOperator.fromLivingEntity(player).shoot(player::getXRot, player::getYRot, timestamp, chargeProgress);
+        IGunOperator operator = IGunOperator.fromLivingEntity(player);
+        var data = operator.getDataHolder();
+        long shot = data.toServerShootTimestamp(timestamp);
+        ShootResult result = operator.shoot(player::getXRot, player::getYRot, shot, chargeProgress);
+        if (result != ShootResult.SUCCESS && GunMod.LOGGER.isDebugEnabled()) {
+            GunMod.LOGGER.debug("Rejected shot player={} gun={} reason={} skewMs={} intervalMs={}",
+                    player.getId(), data.currentGunId, result, GunTime.nowMillis() - data.baseTimestamp - shot,
+                    shot - data.shootTimestamp);
+        }
     }
 }
