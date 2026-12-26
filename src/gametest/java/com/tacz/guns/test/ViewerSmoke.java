@@ -50,7 +50,7 @@ interface ViewerSmoke {
         ctx.runOnClient(mc -> {
             var cache = CommonNetworkCache.INSTANCE;
             var samples = List.of(
-                    new Sample("gun_smith_table", "gun/", 70, "ak47", GunItemBuilder.create().setId(EXISTING).build()),
+                    new Sample("gun_smith_table", "gun/", 71, "ak47", GunItemBuilder.create().setId(EXISTING).build()),
                     new Sample("attachment_workbench", "attachments/", 107, "scope_acog_ta31", AttachmentItemBuilder.create().setId(Identifier.parse("tacz:scope_acog_ta31")).build()),
                     new Sample("ammo_workbench", "ammo/", 25, "9mm", AmmoItemBuilder.create().setId(Identifier.parse("tacz:9mm")).build()));
             for (var sample : samples) {

@@ -6,11 +6,8 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.config.util.InteractKeyConfigRead;
 import com.tacz.guns.util.InputExtraCheck;
 import net.minecraft.client.Minecraft;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -41,7 +38,7 @@ public final class RightClickBlockInteraction {
         }
 
         var state = client.level.getBlockState(hit.getBlockPos());
-        if (!isRightClickTarget(state) || !InteractKeyConfigRead.canInteractBlock(state)) {
+        if (!InteractKeyConfigRead.canRightClickBlock(state)) {
             return false;
         }
 
@@ -54,10 +51,5 @@ public final class RightClickBlockInteraction {
         }
         // Consuming the down event keeps both vanilla use and TaCZ's held aim from queuing it again.
         return true;
-    }
-
-    private static boolean isRightClickTarget(BlockState state) {
-        return state.is(BlockTags.WOODEN_DOORS) || state.is(BlockTags.WOODEN_TRAPDOORS)
-                || state.is(BlockTags.FENCE_GATES) || state.is(BlockTags.BUTTONS) || state.is(Blocks.LEVER);
     }
 }

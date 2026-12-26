@@ -18,7 +18,7 @@ import java.util.TreeMap;
 
 /** Catalog size, viewer registration and an item preview cannot establish that survival
  * materials actually settle and the expected product reaches the world. Test the menu which
- * handles the C2S request (not a mock of the recipe, and not 202 synthetic UI clicks). */
+ * handles the C2S request (not a mock of the recipe, and not 203 synthetic UI clicks). */
 public final class WorkbenchSettlementSmoke {
     @GameTest
     public void settleEveryStockTableProduct(GameTestHelper test) {
@@ -58,8 +58,8 @@ public final class WorkbenchSettlementSmoke {
                     "Wrong material balance or world product for "+id+" in "+menu.getBlockId());
             output.getFirst().discard(); counts.merge(group,1,Integer::sum);
         }
-        test.assertTrue(counts.equals(Map.of("gun",70,"attachments",107,"ammo",25)),"Unexercised stock products: "+counts);
-        GunMod.LOGGER.info("PORT_SETTLEMENT: 202 survival menu products {} with components/count and 202 one-short no-output/no-debit controls",counts);
+        test.assertTrue(counts.equals(Map.of("gun",71,"attachments",107,"ammo",25)),"Unexercised stock products: "+counts);
+        GunMod.LOGGER.info("PORT_SETTLEMENT: 203 survival menu products {} with components/count and 203 one-short no-output/no-debit controls",counts);
         test.succeed();
     }
 }

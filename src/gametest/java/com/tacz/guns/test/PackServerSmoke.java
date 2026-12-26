@@ -1,31 +1,89 @@
 package com.tacz.guns.test;
 
-import com.tacz.guns.api.TimelessAPI;
+import com.mojang.authlib.GameProfile;
+import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.api.item.builder.AttachmentItemBuilder;
+import com.tacz.guns.api.item.builder.GunItemBuilder;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.compat.recipeviewer.AmmoQueryEntry;
 import com.tacz.guns.compat.recipeviewer.AttachmentQueryData;
 import com.tacz.guns.compat.recipeviewer.GunAmmoQueryEntry;
-import com.tacz.guns.api.item.attachment.AttachmentType;
-import com.tacz.guns.api.item.builder.GunItemBuilder;
-import com.tacz.guns.api.item.builder.AttachmentItemBuilder;
+import com.tacz.guns.config.util.InteractKeyConfigRead;
+import com.tacz.guns.init.ModBlocks;
 import com.tacz.guns.network.message.ClientMessageSelectRefitOption;
-import com.tacz.guns.util.VariantHelper;
-import com.tacz.guns.util.SlotAdapterHelper;
 import com.tacz.guns.util.DefaultGunAttachments;
 import com.tacz.guns.util.ItemNbtUtils;
+import com.tacz.guns.util.SlotAdapterHelper;
+import com.tacz.guns.util.VariantHelper;
 import com.tacz.guns.util.VirtualOemAttachment;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.OptionalInt;
+import java.util.UUID;
 
 public class PackServerSmoke {
+    @GameTest
+    public void rightClickStorage(GameTestHelper test) {
+        var level = test.getLevel();
+        var player = new ServerPlayer(level.getServer(), level,
+                new GameProfile(UUID.randomUUID(), "StorageTest"), ClientInformation.createDefault()) {
+            int opens;
+
+            @Override
+            public OptionalInt openMenu(MenuProvider menu) {
+                if (menu != null) opens++;
+                return OptionalInt.of(opens);
+            }
+        };
+        var gun = GunItemBuilder.create().setId(Identifier.parse("tacz:ak47")).build();
+        player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        var pos = test.absolutePos(new BlockPos(1, 1, 1));
+        player.setPos(Vec3.atBottomCenterOf(pos.south(2)));
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.SOUTH, pos, false);
+        java.util.function.Consumer<Block> open = block -> {
+            test.assertTrue(InteractKeyConfigRead.canRightClickBlock(block.defaultBlockState()), "Right click " + block);
+            level.setBlockAndUpdate(pos, block.defaultBlockState());
+            int before = player.opens;
+            player.gameMode.useItemOn(player, level, gun, InteractionHand.MAIN_HAND, hit);
+            test.assertTrue(player.opens == before + 1, "Open once with gun: " + block);
+        };
+        for (var block : java.util.List.of(Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.ENDER_CHEST, Blocks.BARREL,
+                Blocks.SHULKER_BOX, ModBlocks.AMMO_STORAGE, ModBlocks.AMMO_STORAGE_GOLD, ModBlocks.AMMO_STORAGE_DIAMOND)) {
+            open.accept(block);
+        }
+        for (var block : java.util.List.of(Blocks.OAK_DOOR, Blocks.OAK_TRAPDOOR, Blocks.OAK_FENCE_GATE, Blocks.LEVER, Blocks.STONE_BUTTON)) {
+            test.assertTrue(InteractKeyConfigRead.canRightClickBlock(block.defaultBlockState()), "Right click " + block);
+        }
+        for (String variant : java.util.List.of("copper_chest", "waxed_oxidized_copper_chest", "blue_shulker_box")) {
+            var block = BuiltInRegistries.BLOCK.getOptional(Identifier.parse("minecraft:" + variant)).orElseThrow();
+            open.accept(block);
+        }
+        for (var block : java.util.List.of(Blocks.STONE, Blocks.IRON_DOOR, Blocks.CRAFTING_TABLE, Blocks.FURNACE)) {
+            test.assertTrue(!InteractKeyConfigRead.canRightClickBlock(block.defaultBlockState()), "Aim on " + block);
+        }
+        test.succeed();
+    }
+
     @GameTest
     public void loadPacks(GameTestHelper helper) throws IOException {
         var resources = helper.getLevel().getServer().getResourceManager();

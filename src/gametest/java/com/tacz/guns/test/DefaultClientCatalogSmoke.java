@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 
 final class DefaultClientCatalogSmoke {
     static void client() {
-        DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientGunIndex(), 70, "client gun");
+        DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientGunIndex(), 71, "client gun");
         DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientAmmoIndex(), 25, "client ammo");
         DefaultCatalogSmoke.catalog(TimelessAPI.getAllClientAttachmentIndex(), 126, "client attachment");
         DefaultCatalogSmoke.catalog(ClientIndexManager.getAllBlocks(), 3, "client block");
@@ -22,7 +22,7 @@ final class DefaultClientCatalogSmoke {
         var display = TimelessAPI.getClientGunIndex(Identifier.parse("tacz:m1897")).orElseThrow().getDefaultDisplay();
         if (display.getShellModel() == null || !Identifier.parse("tacz:textures/shell/12g_copper_shell.png").equals(display.getShellTextureLocation()))
             throw new AssertionError("Gun-specific shell was replaced by the generic ammo shell");
-        GunMod.LOGGER.info("PORT_CATALOG: client loaded 229 indexes, all 70 first-person rigs/state machines and the shell override");
+        GunMod.LOGGER.info("PORT_CATALOG: client loaded 230 indexes, all 71 first-person rigs/state machines and the shell override");
     }
 
     static void checkPortIndexes() {

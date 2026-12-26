@@ -2,14 +2,18 @@ package com.tacz.guns.config.util;
 
 import com.google.common.collect.Lists;
 import com.tacz.guns.GunMod;
+import com.tacz.guns.block.AmmoStorageBlock;
 import com.tacz.guns.config.sync.SyncConfig;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.StringUtils;
 
@@ -31,6 +35,16 @@ public class InteractKeyConfigRead {
         handleConfigData(SyncConfig.INTERACT_KEY_WHITELIST_ENTITIES.get(), WHITELIST, Type.ENTITY);
         handleConfigData(SyncConfig.INTERACT_KEY_BLACKLIST_BLOCKS.get(), BLACKLIST, Type.BLOCK);
         handleConfigData(SyncConfig.INTERACT_KEY_BLACKLIST_ENTITIES.get(), BLACKLIST, Type.ENTITY);
+    }
+
+    // The interaction key also supports workstations. Only controls and storage take priority over aiming.
+    public static boolean canRightClickBlock(BlockState state) {
+        boolean target = state.is(BlockTags.WOODEN_DOORS) || state.is(BlockTags.WOODEN_TRAPDOORS)
+                || state.is(BlockTags.FENCE_GATES) || state.is(BlockTags.BUTTONS) || state.is(Blocks.LEVER)
+                || state.is(ConventionalBlockTags.CHESTS) || state.is(ConventionalBlockTags.BARRELS)
+                || state.is(BlockTags.COPPER_CHESTS) || state.is(BlockTags.SHULKER_BOXES)
+                || state.getBlock() instanceof AmmoStorageBlock;
+        return target && canInteractBlock(state);
     }
 
     public static boolean canInteractBlock(BlockState block) {
